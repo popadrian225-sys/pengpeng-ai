@@ -203,10 +203,10 @@ export default function DealsPage() {
         </div>
       )}
 
-      {/* 2. 顶部双栏核心仪表盘（左 1 : 右 2.6 非对称白卡） */}
+      {/* 2. 顶部双栏核心仪表盘（左 1 : 右 2.6 非对称暖灰卡） */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* 左栏：汇总统计卡 */}
-        <div className="lg:col-span-4 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-5 flex flex-col justify-between">
+        <div className="lg:col-span-4 rounded-[24px] bg-[var(--bg-card)] p-6 flex flex-col justify-between">
           <div>
             <div className="text-xs font-medium text-[var(--text-muted)]">
               今天还能领
@@ -235,7 +235,7 @@ export default function DealsPage() {
         </div>
 
         {/* 右栏：我的卡册（集换式迷你卡网格） */}
-        <div className="lg:col-span-8 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-4 sm:p-5 flex flex-col justify-between gap-3">
+        <div className="lg:col-span-8 rounded-[24px] bg-[var(--bg-card)] p-5 sm:p-6 flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <span className="text-sm font-bold">我的卡册</span>
             <span className="text-xs text-[var(--text-muted)]">
@@ -370,7 +370,7 @@ export default function DealsPage() {
                 </span>
               </div>
 
-              <div className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] divide-y divide-[var(--border-color)] overflow-hidden">
+              <div className="rounded-[24px] bg-[var(--bg-card)] divide-y divide-[var(--border-color)]/80 overflow-hidden">
                 {items.map((deal) => {
                   const isExpanded = expandedId === deal.id;
                   const isClaimed = Boolean(claimedDealMap[deal.id]);

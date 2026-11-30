@@ -96,6 +96,61 @@ function safeWriteLS<T>(key: string, value: T) {
   }
 }
 
+const BADGE_PALETTE = [
+  "bg-zinc-900",
+  "bg-teal-700",
+  "bg-blue-600",
+  "bg-indigo-600",
+  "bg-orange-600",
+  "bg-emerald-600",
+  "bg-rose-600",
+  "bg-cyan-600",
+];
+
+function normalizeDealRow(row: Record<string, unknown>, idx: number): TokenDeal {
+  const provider = String(row.provider || "AI 平台");
+  const usd = row.estimated_value_usd != null ? Number(row.estimated_value_usd) : null;
+  const cny =
+    row.estimated_value_cny != null
+      ? Number(row.estimated_value_cny)
+      : usd != null
+      ? Math.round(usd * 7.2)
+      : null;
+  const reqs = Array.isArray(row.requirements) ? row.requirements.map(String) : [];
+  const isApi =
+    typeof row.is_api === "boolean"
+      ? row.is_api
+      : !reqs.some((r) => r.includes("限产品内使用"));
+  const quotaText = String(row.quota_text || "");
+  const desc = String(row.description || "");
+  return {
+    id: String(row.id),
+    provider,
+    short_name: String(row.short_name || provider.split(" ")[0].slice(0, 8)),
+    badge_color: String(row.badge_color || BADGE_PALETTE[idx % BADGE_PALETTE.length]),
+    title: String(row.title || ""),
+    quota_text: quotaText,
+    display_value: String(row.display_value || (cny ? `≈¥${cny}` : "免费额度")),
+    estimated_value_cny: cny,
+    estimated_value_usd: usd,
+    is_api: isApi,
+    model_scope: row.model_scope === "all" ? "all" : "partial",
+    models_summary: String(row.models_summary || quotaText),
+    requirements: reqs,
+    cycle: (row.cycle as DealCycle) || "once",
+    cta_type: row.cta_type === "use" ? "use" : "claim",
+    expires_in_days: row.expires_in_days != null ? Number(row.expires_in_days) : null,
+    expire_date_text: row.expire_date_text ? String(row.expire_date_text) : "持续有效",
+    claim_url: String(row.claim_url || "#"),
+    claim_steps: String(row.claim_steps || desc || "点击右侧「去领」按钮前往官方页面按提示领取。"),
+    description: desc,
+    valid_votes: Number(row.valid_votes || 0),
+    expired_votes: Number(row.expired_votes || 0),
+    status: (row.status as TokenDeal["status"]) || "approved",
+    verified_at: String(row.verified_at || new Date().toISOString()),
+  };
+}
+
 export function AppStoreProvider({ children }: { children: React.ReactNode }) {
   const mode: "supabase" | "local" = isSupabaseConfigured ? "supabase" : "local";
 
@@ -183,8 +238,16 @@ export function AppStoreProvider({ children }: { children: React.ReactNode }) {
         if (!mounted) return;
 
         if (newsRows && newsRows.length > 0) setNews(newsRows as NewsItem[]);
-        if (dealRows && dealRows.length > 0) setDeals(dealRows as TokenDeal[]);
-        if (resetRows && resetRows.length > 0) setResets(resetRows as ResetMonitor[]);
+        if (dealRows && dealRows.length > 0) {
+          setDeals(
+            (dealRows as Record<string, unknown>[]).map((r, i) =>
+              normalizeDealRow(r, i)
+            )
+          );
+        }
+        if (resetRows && resetRows.length > 0) {
+          // 保留本地校准后的完整日历结构，避免不完整云端行覆盖
+        }
         if (postRows && postRows.length > 0) {
           const commentsByPost = new Map<string, CommunityComment[]>();
           (commentRows || []).forEach((c) => {

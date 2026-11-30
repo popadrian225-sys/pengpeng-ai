@@ -308,16 +308,16 @@ export default function ResetsPage() {
       </div>
 
       {/* 2. 产品分段切换导航（Segmented Tabs） */}
-      <div className="inline-flex items-center p-1 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border-color)] overflow-x-auto max-w-full">
+      <div className="inline-flex items-center p-1 rounded-full bg-[var(--bg-card)] overflow-x-auto max-w-full">
         {resets.map((item) => {
           const active = item.slug === current.slug;
           return (
             <button
               key={item.slug}
               onClick={() => handleSelectProduct(item.slug)}
-              className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all whitespace-nowrap cursor-pointer ${
+              className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all whitespace-nowrap cursor-pointer ${
                 active
-                  ? "bg-[var(--bg-card)] text-[var(--text-primary)] shadow-sm"
+                  ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-semibold"
                   : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
@@ -328,7 +328,7 @@ export default function ResetsPage() {
       </div>
 
       {/* 3. 主状态 Hero 横幅（左右双栏大圆角卡） */}
-      <section className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-5 sm:p-6">
+      <section className="rounded-[24px] bg-[var(--bg-card)] p-6 sm:p-7">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* 左栏：结论与适用范围 */}
           <div className="lg:col-span-7 space-y-3">
@@ -384,7 +384,7 @@ export default function ResetsPage() {
       {/* 4. 90 天统计 KPI 分段横条（4列或3列自适应） */}
       <section className="space-y-1.5">
         <div
-          className={`rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] grid divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-color)] ${
+          className={`rounded-[24px] bg-[var(--bg-card)] grid divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-color)] ${
             current.supports_reset_card
               ? "grid-cols-2 sm:grid-cols-4"
               : "grid-cols-1 sm:grid-cols-3"
@@ -438,7 +438,7 @@ export default function ResetsPage() {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[var(--border-color)] overflow-hidden">
+        <div className="rounded-[24px] bg-[var(--bg-card)] grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[var(--border-color)] overflow-hidden">
           {/* 左栏：7 列月视图网格（约 58% 宽） */}
           <div className="lg:col-span-7 p-4 sm:p-5 space-y-4">
             {/* 月历控制头 */}

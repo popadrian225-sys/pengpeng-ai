@@ -58,15 +58,15 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[var(--border-color)] bg-[var(--bg-card)]/85 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-40 border-b border-[var(--border-color)]/80 bg-[var(--bg-page)]/90 backdrop-blur-md">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           {/* Brand */}
           <Link href="/" className="flex items-center shrink-0 hover:opacity-90 transition-opacity">
             <BrandLogo />
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden md:flex items-center gap-1.5">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active =
@@ -77,10 +77,10 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+                  className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
                     active
-                      ? "bg-teal-600/12 text-teal-700 dark:text-teal-300 font-semibold"
-                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+                      ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-semibold"
+                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-card)] hover:text-[var(--text-primary)]"
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -143,7 +143,7 @@ export function Navbar() {
                   setAuthMsg("");
                   setLoginOpen(true);
                 }}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-white text-xs sm:text-sm font-medium transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 登录
