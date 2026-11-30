@@ -9,6 +9,7 @@ import {
   Flame,
   Github,
   Info,
+  Lightbulb,
   Sparkles,
   Star,
 } from "lucide-react";
@@ -32,6 +33,7 @@ interface ParsedGithubProject {
   growthDetail: string;
   url: string;
   desc: string;
+  forNormalUser?: string;
   caution?: string;
 }
 
@@ -103,6 +105,33 @@ function parseGithubDigest(raw: string): {
     }
   }
 
+  // 2.5 提取「对普通人有什么用」大白话
+  const plainByRepo = new Map<string, string>();
+  const plainByRank = new Map<number, string>();
+  let inPlainSection = false;
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (/^##\s+.*对普通人有什么用/.test(trimmed)) {
+      inPlainSection = true;
+      continue;
+    }
+    if (inPlainSection && /^##\s+/.test(trimmed)) {
+      inPlainSection = false;
+      continue;
+    }
+    if (!inPlainSection) continue;
+
+    const m = trimmed.match(/^(\d+)\.\s+([^\s：:]+)[：:]\s*(.+)$/);
+    if (m) {
+      const rankNum = Number(m[1]);
+      const repoKey = m[2].replace(/[`*]/g, "").trim().toLowerCase();
+      const body = sanitizePrivateTerms(m[3].trim());
+      plainByRepo.set(repoKey, body);
+      plainByRank.set(rankNum, body);
+    }
+  }
+
   // 3. 提取「本期最大看点」
   let highlight: string | null = null;
   for (const line of lines) {
@@ -135,6 +164,11 @@ function parseGithubDigest(raw: string): {
     const caution =
       cautionSplit.length > 1 ? cautionSplit.slice(1).join("注意：").trim() : undefined;
 
+    const forNormalUser =
+      plainByRepo.get(row.repo.toLowerCase()) ||
+      plainByRank.get(row.rank) ||
+      undefined;
+
     return {
       rank: row.rank,
       repo: row.repo,
@@ -143,6 +177,7 @@ function parseGithubDigest(raw: string): {
       growthDetail: row.growthRaw,
       url: row.url,
       desc,
+      forNormalUser,
       caution,
     };
   });
@@ -247,6 +282,19 @@ function GithubHotBoard({ content }: { content: string }) {
               <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
                 {proj.desc}
               </p>
+
+              {/* 对普通人有什么帮助（醒目薄荷绿大白话条） */}
+              {proj.forNormalUser && (
+                <div className="rounded-xl bg-teal-50/90 dark:bg-teal-500/12 border border-teal-200/70 dark:border-teal-500/25 px-3.5 py-2.5 text-xs text-teal-950 dark:text-teal-200 leading-relaxed flex items-start gap-2">
+                  <Lightbulb className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-bold text-teal-800 dark:text-teal-300">
+                      对普通人有什么帮助：
+                    </span>
+                    <span>{proj.forNormalUser}</span>
+                  </div>
+                </div>
+              )}
 
               {/* 贴士/注意事项条 */}
               {proj.caution && (

@@ -6,6 +6,59 @@ const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(
 );
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 const INGEST_SECRET = process.env.INGEST_SECRET || "";
+const LLM_BASE_URL = (
+  process.env.LLM_BASE_URL || "https://api.siliconflow.cn/v1"
+).replace(/\/+$/, "");
+const LLM_API_KEY = process.env.LLM_API_KEY || "";
+const LLM_MODEL = process.env.LLM_MODEL || "Qwen/Qwen2.5-7B-Instruct";
+
+async function enrichGithubForNormalUsers(content: string): Promise<string> {
+  if (!LLM_API_KEY || /##\s+对普通人有什么用/.test(content)) return content;
+
+  const lines = content.split(/\r?\n/);
+  const repos: Array<{ rank: number; repo: string; desc: string }> = [];
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith("|") || !trimmed.endsWith("|")) continue;
+    const cols = trimmed.slice(1, -1).split("|").map((c) => c.trim());
+    const rank = Number(cols[0]);
+    if (cols.length >= 4 && Number.isInteger(rank) && rank > 0) {
+      repos.push({ rank, repo: cols[1].replace(/[`*]/g, "").trim(), desc: cols[3] });
+    }
+  }
+  if (repos.length === 0) return content;
+
+  try {
+    const prompt = `你是面向普通小白用户的科技翻译官。下面是一期 GitHub 热门项目榜单，请你用最接地气的大白话，为每个项目写一句「对普通人有什么帮助」（不超过45字，直接说普通人能拿它干嘛、省什么钱/时间；如果纯属程序员/极客玩具，就直白说「普通人暂时用不上，主要给程序员/发烧友折腾」）。
+严格按下面格式输出（不要输出多余废话）：
+1. owner/repo：大白话解释
+2. owner/repo：大白话解释
+
+原始榜单内容片段：
+${content.slice(0, 4500)}`;
+
+    const res = await fetch(`${LLM_BASE_URL}/chat/completions`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${LLM_API_KEY}`,
+      },
+      body: JSON.stringify({
+        model: LLM_MODEL,
+        temperature: 0.3,
+        messages: [{ role: "user", content: prompt }],
+      }),
+      signal: AbortSignal.timeout(25000),
+    });
+    if (!res.ok) return content;
+    const data = await res.json();
+    const text = data.choices?.[0]?.message?.content?.trim() || "";
+    if (!text) return content;
+    return `${content.trim()}\n\n## 对普通人有什么用\n${text}\n`;
+  } catch {
+    return content;
+  }
+}
 
 function getBeijingToday(): string {
   return new Intl.DateTimeFormat("en-CA", {
@@ -119,12 +172,17 @@ export async function POST(req: NextRequest) {
           .trim()
           .slice(0, 100);
 
+  const finalContent =
+    type === "github_hot"
+      ? await enrichGithubForNormalUsers(content)
+      : content;
+
   const payload = {
     type,
     report_date: rawDate,
     title,
     summary,
-    content,
+    content: finalContent,
     updated_at: new Date().toISOString(),
   };
 
