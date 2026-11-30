@@ -241,6 +241,26 @@ create policy "comments_insert_auth" on public.community_comments for insert
 create policy "comments_delete_own_or_admin" on public.community_comments for delete
   using (author_id = auth.uid() or public.is_admin());
 
+-- 8. 每日精选（AI 日报 & 昨日 GitHub 高星榜，支持外部定时任务幂等推送）
+create table if not exists public.daily_digests (
+  id uuid primary key default gen_random_uuid(),
+  type text not null check (type in ('daily_report', 'github_hot')),
+  report_date date not null,
+  title text not null,
+  summary text,
+  content text not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (type, report_date)
+);
+
+create index if not exists idx_digests_type_date on public.daily_digests (type, report_date desc);
+
+alter table public.daily_digests enable row level security;
+create policy "digests_select_all" on public.daily_digests for select using (true);
+create policy "digests_admin_all" on public.daily_digests for all
+  using (public.is_admin()) with check (public.is_admin());
+
 -- ============================================================================
 -- 显式授予 Data API 角色表访问权限（兼容未勾选自动授权的新版 Supabase）
 -- ============================================================================

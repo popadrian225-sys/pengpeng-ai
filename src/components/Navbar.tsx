@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BookOpen,
   Clock,
   Crown,
   Gift,
@@ -20,6 +21,7 @@ import { BrandLogo } from "./BrandLogo";
 
 const NAV_ITEMS = [
   { href: "/", label: "实时资讯", icon: Newspaper },
+  { href: "/digests", label: "每日精选", icon: BookOpen },
   { href: "/deals", label: "Token 羊毛", icon: Gift },
   { href: "/resets", label: "重置监控", icon: Clock },
   { href: "/community", label: "交流社区", icon: MessageSquare },
