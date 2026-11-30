@@ -9,10 +9,12 @@ import {
   Gift,
   MessageSquare,
   Search,
+  Share2,
   Sparkles,
   ThumbsUp,
 } from "lucide-react";
 import { useAppStore } from "@/lib/store";
+import { DailyDigestModal } from "@/components/DailyDigestModal";
 import {
   formatCountdown,
   formatRelativeTime,
@@ -37,6 +39,7 @@ export default function HomePage() {
     "all" | "featured" | SignalType
   >("all");
   const [query, setQuery] = useState("");
+  const [digestOpen, setDigestOpen] = useState(false);
 
   const filteredNews = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -127,8 +130,8 @@ export default function HomePage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-7">
         {/* 左侧：实时资讯流 */}
         <div className="lg:col-span-8 space-y-4">
-          {/* 搜索 + 胶囊筛选 */}
-          <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+          {/* 搜索 + 生成今日早报图 */}
+          <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
             <div className="relative flex-1">
               <Search className="w-4 h-4 text-[var(--text-muted)] absolute left-4 top-1/2 -translate-y-1/2" />
               <input
@@ -139,6 +142,13 @@ export default function HomePage() {
                 className="w-full pl-10 pr-4 py-2.5 rounded-full bg-[var(--bg-card)] text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900/15 dark:focus:ring-zinc-100/20"
               />
             </div>
+            <button
+              onClick={() => setDigestOpen(true)}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 text-xs font-semibold transition-colors cursor-pointer shrink-0"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              生成今日早报图
+            </button>
           </div>
 
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
@@ -352,6 +362,13 @@ export default function HomePage() {
           </div>
         </aside>
       </div>
+
+      <DailyDigestModal
+        open={digestOpen}
+        onClose={() => setDigestOpen(false)}
+        news={news}
+        totalDealCny={totalDealCny}
+      />
     </div>
   );
 }

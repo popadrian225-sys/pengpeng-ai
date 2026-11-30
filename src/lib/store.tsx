@@ -18,7 +18,7 @@ const LS_KEYS = {
   CLAIMED_DEALS: "aipulse_claimed_deals_v2",
   LOCAL_DEALS: "aipulse_local_deals_v2",
   LOCAL_POSTS: "aipulse_local_posts_v2",
-  LOCAL_RESETS: "aipulse_local_resets_v3",
+  LOCAL_RESETS: "aipulse_local_resets_v4",
   LOCAL_USER: "aipulse_local_user_v1",
   LIKED_POSTS: "aipulse_liked_posts_v1",
   UPVOTED_NEWS: "aipulse_upvoted_news_v1",
