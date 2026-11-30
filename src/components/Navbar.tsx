@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Clock,
+  Crown,
   Gift,
   LogIn,
   LogOut,
@@ -22,6 +23,7 @@ const NAV_ITEMS = [
   { href: "/deals", label: "Token 羊毛", icon: Gift },
   { href: "/resets", label: "重置监控", icon: Clock },
   { href: "/community", label: "交流社区", icon: MessageSquare },
+  { href: "/upgrade", label: "会员协助", icon: Crown },
 ];
 
 export function Navbar() {
