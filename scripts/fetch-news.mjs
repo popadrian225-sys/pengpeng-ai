@@ -97,6 +97,7 @@ function parseFeedXml(xml, source) {
 async function enrichWithLLM(item) {
   if (!LLM_API_KEY) {
     return {
+      keep: true,
       title_zh: item.lang === "zh" ? item.title : null,
       summary_zh: item.raw_desc ? item.raw_desc.slice(0, 140) : null,
       signal_type: item.defaultSignal,
@@ -105,13 +106,15 @@ async function enrichWithLLM(item) {
     };
   }
 
-  const prompt = `你是 AI 资讯编辑。请根据下面这篇资讯的标题和摘要片段，输出严格 JSON（不要输出 Markdown 代码块）：
+  const prompt = `你是「砰砰AI」的资深大众科技编辑，你的读者是普通 AI 爱好者、职场人和想用 AI 提效/省钱的用户（不是底层算法科学家）。
+请先判断下面这条资讯是否与 AI 相关且普通人能看懂/关心，然后输出严格 JSON（不要输出 Markdown 代码块）：
 {
-  "title_zh": "自然简洁的中文标题（不超过36字，不夸大）",
-  "summary_zh": "一句话中文核心看点（不超过90字，只基于给定信息，禁止编造数字）",
-  "signal_type": "从 model_release | open_source | free_perk | tool | paper | news 中选一个",
-  "tags": ["2到3个简短中文或英文标签"],
-  "is_featured": true或false（仅当是重要模型发布、重磅开源或免费额度福利时为true）
+  "keep": true或false（如果是与AI无关的泛新闻、枯燥的底层代码库小版本发布、纯学术数学公式、冷门企业B端采购，请填 false 丢弃；如果是新模型发布、AI工具上新、免费额度/降价、大厂重要动态、有趣实用的AI玩法，填 true）,
+  "title_zh": "用普通人一眼秒懂的大白话写中文标题（不超过32字，避免晦涩英文术语，像发给朋友看的爆款快讯）",
+  "summary_zh": "用大白话写清两件事：发生了什么 + 对普通人有什么用/能干嘛（不超过85字，禁止生硬翻译腔，禁止编造没给过的数字）",
+  "signal_type": "从 model_release | open_source | free_perk | tool | news 中选一个",
+  "tags": ["2到3个通俗中文或常见品牌标签，如 ChatGPT / 免费工具 / AI写作"],
+  "is_featured": true或false（仅当是重磅新模型、重磅免费福利或刷屏级大新闻时为 true）
 }
 
 信源：${item.source_name}
@@ -127,7 +130,7 @@ async function enrichWithLLM(item) {
       },
       body: JSON.stringify({
         model: LLM_MODEL,
-        temperature: 0.2,
+        temperature: 0.3,
         messages: [{ role: "user", content: prompt }],
       }),
       signal: AbortSignal.timeout(20000),
@@ -153,6 +156,7 @@ async function enrichWithLLM(item) {
     ]);
 
     return {
+      keep: parsed.keep !== false,
       title_zh: typeof parsed.title_zh === "string" ? parsed.title_zh : null,
       summary_zh:
         typeof parsed.summary_zh === "string" ? parsed.summary_zh : null,
@@ -167,6 +171,7 @@ async function enrichWithLLM(item) {
   } catch (err) {
     console.warn(`  [LLM 降级] ${item.title.slice(0, 40)} -> ${err.message}`);
     return {
+      keep: true,
       title_zh: item.lang === "zh" ? item.title : null,
       summary_zh: item.raw_desc ? item.raw_desc.slice(0, 140) : null,
       signal_type: item.defaultSignal,
@@ -244,8 +249,15 @@ async function main() {
   );
 
   const rows = [];
+  let dropped = 0;
   for (const item of batch) {
     const ai = await enrichWithLLM(item);
+    if (ai.keep === false) {
+      dropped++;
+      console.log(`  [过滤晦涩/无关] ${item.title.slice(0, 48)}`);
+      if (LLM_API_KEY) await sleep(900);
+      continue;
+    }
     rows.push({
       source_url: item.source_url,
       source_name: item.source_name,
@@ -258,8 +270,9 @@ async function main() {
       is_featured: ai.is_featured,
       status: "published",
     });
-    if (LLM_API_KEY) await sleep(1200);
+    if (LLM_API_KEY) await sleep(1000);
   }
+  console.log(`\n智能筛选完成：保留 ${rows.length} 条通俗易懂资讯，自动过滤 ${dropped} 条晦涩/无关内容。`);
 
   if (isDryRun) {
     console.log("\n=== Dry Run 预览（前 3 条）===");
