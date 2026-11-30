@@ -11,11 +11,11 @@ import {
   MessageSquare,
   Moon,
   Newspaper,
-  Sparkles,
   Sun,
   X,
 } from "lucide-react";
 import { useAppStore } from "@/lib/store";
+import { BrandLogo } from "./BrandLogo";
 
 const NAV_ITEMS = [
   { href: "/", label: "实时资讯", icon: Newspaper },
@@ -61,20 +61,8 @@ export function Navbar() {
       <header className="sticky top-0 z-40 border-b border-[var(--border-color)] bg-[var(--bg-card)]/85 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-3">
           {/* Brand */}
-          <Link href="/" className="flex items-center gap-2.5 shrink-0">
-            <img
-              src="/logo.jpg"
-              alt="砰砰AI Logo"
-              className="w-8 h-8 rounded-lg object-cover shadow-sm border border-[var(--border-color)]"
-            />
-            <div className="leading-tight">
-              <div className="font-bold text-sm sm:text-base tracking-tight">
-                砰砰AI
-              </div>
-              <div className="text-[10px] text-[var(--text-muted)] hidden sm:block">
-                资讯 · 羊毛 · 重置 · 社区
-              </div>
-            </div>
+          <Link href="/" className="flex items-center shrink-0 hover:opacity-90 transition-opacity">
+            <BrandLogo />
           </Link>
 
           {/* Desktop Navigation */}
