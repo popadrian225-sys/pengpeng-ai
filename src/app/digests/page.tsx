@@ -69,8 +69,43 @@ function renderInlineMarkdown(text: string): React.ReactNode[] {
   return parts;
 }
 
-function SimpleMarkdown({ content }: { content: string }) {
-  const lines = content.split(/\r?\n/);
+function cleanDigestContent(raw: string, title: string): string {
+  const lines = raw.split(/\r?\n/);
+  const norm = (s: string) => s.replace(/^#+\s*/, "").replace(/\s+/g, "").trim();
+  const titleNorm = norm(title);
+
+  let i = 0;
+  // 1. 跳过开头空行
+  while (i < lines.length && !lines[i].trim()) i++;
+
+  // 2. 如果首行是重复的大标题（与文章 title 相同或以 # 开头包含标题），去掉
+  if (i < lines.length) {
+    const firstNorm = norm(lines[i]);
+    if (
+      firstNorm === titleNorm ||
+      (lines[i].trim().startsWith("#") &&
+        (firstNorm.includes(titleNorm) || titleNorm.includes(firstNorm)))
+    ) {
+      i++;
+      while (i < lines.length && !lines[i].trim()) i++;
+    }
+  }
+
+  // 3. 如果紧接着是私人助手口吻开场白（如「长官，早上好...」），整段去掉
+  if (i < lines.length) {
+    const line = lines[i].trim();
+    if (/^(长官|老板|主人|早安|早上好|Hi|Hello)[，,！!。\s]/i.test(line)) {
+      while (i < lines.length && lines[i].trim()) i++;
+      while (i < lines.length && !lines[i].trim()) i++;
+    }
+  }
+
+  return lines.slice(i).join("\n").trim() || raw;
+}
+
+function SimpleMarkdown({ content, title = "" }: { content: string; title?: string }) {
+  const cleaned = cleanDigestContent(content, title);
+  const lines = cleaned.split(/\r?\n/);
   const nodes: React.ReactNode[] = [];
   let listItems: React.ReactNode[] = [];
 
@@ -274,10 +309,10 @@ function DigestsContent() {
             )}
           </div>
           <h2 className="text-base font-bold">
-            等待首期{activeType === "daily_report" ? "「AI 日报」" : "「GitHub 高星榜」"}推送
+            首期{activeType === "daily_report" ? "「每日 AI 日报」" : "「GitHub 高星榜」"}即将出刊
           </h2>
           <p className="text-xs text-[var(--text-muted)] max-w-md mx-auto leading-relaxed">
-            接收接口 <code className="px-1.5 py-0.5 rounded bg-[var(--bg-surface)]">/api/ingest</code> 已就绪。Muse 定时任务每日早 7:00 推送后将自动在此展示完整排版与往期日历。
+            砰砰AI 每日早 7:00 准点更新精选内容与往期归档，敬请期待。
           </p>
         </div>
       ) : (
@@ -332,7 +367,7 @@ function DigestsContent() {
                   </h2>
                 </div>
 
-                <SimpleMarkdown content={selected.content} />
+                <SimpleMarkdown content={selected.content} title={selected.title} />
               </>
             )}
           </article>
