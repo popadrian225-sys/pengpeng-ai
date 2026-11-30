@@ -215,7 +215,7 @@ export function DailyDigestModal({
     const siteHost =
       typeof window !== "undefined"
         ? window.location.host
-        : "pengpeng-ai-o5kn.vercel.app";
+        : "pengpengai.vercel.app";
     ctx.fillText(`访问 ${siteHost} 查看原文、领羊毛与模型重置日历`, 60, footerY + 54);
 
     setImgDataUrl(canvas.toDataURL("image/png"));
