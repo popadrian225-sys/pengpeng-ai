@@ -7,6 +7,10 @@ export const metadata: Metadata = {
   title: "砰砰AI | 实时 AI 资讯 · Token 羊毛 · 模型重置监控 · 交流社区",
   description:
     "砰砰AI：面向 AI 开发者与重度用户的实时资讯聚合、免费 Token 羊毛卡册、主流模型额度重置监控与极简交流社区。",
+  icons: {
+    icon: "/logo.jpg",
+    apple: "/logo.jpg",
+  },
 };
 
 export default function RootLayout({

@@ -62,9 +62,11 @@ export function Navbar() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-3">
           {/* Brand */}
           <Link href="/" className="flex items-center gap-2.5 shrink-0">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-600 to-emerald-500 flex items-center justify-center text-white shadow-sm">
-              <Sparkles className="w-4 h-4" />
-            </div>
+            <img
+              src="/logo.jpg"
+              alt="砰砰AI Logo"
+              className="w-8 h-8 rounded-lg object-cover shadow-sm border border-[var(--border-color)]"
+            />
             <div className="leading-tight">
               <div className="font-bold text-sm sm:text-base tracking-tight">
                 砰砰AI

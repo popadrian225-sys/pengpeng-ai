@@ -23,8 +23,8 @@ const LLM_BASE_URL = (
 const LLM_API_KEY = process.env.LLM_API_KEY || "";
 const LLM_MODEL = process.env.LLM_MODEL || "Qwen/Qwen2.5-7B-Instruct";
 
-const MAX_ITEMS_PER_SOURCE = 4;
-const MAX_TOTAL_ENRICH = 20;
+const MAX_ITEMS_PER_SOURCE = 3;
+const MAX_TOTAL_ENRICH = 30;
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
