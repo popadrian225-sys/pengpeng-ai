@@ -77,15 +77,31 @@ export default function HomePage() {
     return map;
   }, [posts]);
 
+  const latestFetchedAt = useMemo(() => {
+    const times = news
+      .map((n) => n.fetched_at || n.published_at)
+      .filter(Boolean)
+      .sort()
+      .reverse();
+    return times[0] || null;
+  }, [news]);
+
   return (
     <div className="space-y-8">
       {/* 顶部极简暖灰大圆角概览 */}
       <section className="rounded-[24px] bg-[var(--bg-card)] p-6 sm:p-7">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF4D6] dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 text-xs font-semibold">
-              <Sparkles className="w-3.5 h-3.5" />
-              26 个一线信源 · 每小时自动中文速递
+            <div className="inline-flex items-center gap-2 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF4D6] dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 text-xs font-semibold">
+                <Sparkles className="w-3.5 h-3.5" />
+                每 30 分钟自动中文速递
+              </span>
+              {latestFetchedAt && (
+                <span className="text-xs text-[var(--text-muted)]">
+                  最近巡检更新：{formatRelativeTime(latestFetchedAt)}
+                </span>
+              )}
             </div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight">
               AI 实时资讯、免费 Token 羊毛与重置工作台

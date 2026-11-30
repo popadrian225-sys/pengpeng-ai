@@ -55,9 +55,12 @@ async function main() {
         const pubRaw = extract(block, "pubDate");
         if (!title || !link || !KEYWORDS.test(`${title} ${desc}`)) continue;
 
-        const pubDate = pubRaw && !Number.isNaN(new Date(pubRaw).getTime())
-          ? new Date(pubRaw).toISOString()
-          : new Date().toISOString();
+        const pubDateObj = pubRaw && !Number.isNaN(new Date(pubRaw).getTime())
+          ? new Date(pubRaw)
+          : new Date();
+        // 仅收录近 24 小时内的最新官方状态，避免历史旧故障混入首页
+        if (Date.now() - pubDateObj.getTime() > 24 * 3600 * 1000) continue;
+        const pubDate = pubDateObj.toISOString();
 
         rows.push({
           source_url: link,

@@ -2,8 +2,8 @@ name: Fetch AI News Hourly
 
 on:
   schedule:
-    # 每小时整点自动抓取一次（完全免费）
-    - cron: "0 * * * *"
+    # 错峰每 30 分钟自动抓取一次，避开全网整点拥堵（公开仓库无限免费）
+    - cron: "17,47 * * * *"
   workflow_dispatch:
 
 jobs:
