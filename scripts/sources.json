@@ -1,0 +1,50 @@
+[
+  {
+    "name": "OpenAI News",
+    "url": "https://openai.com/news/rss.xml",
+    "defaultSignal": "model_release",
+    "lang": "en"
+  },
+  {
+    "name": "Google AI Blog",
+    "url": "https://blog.google/technology/ai/rss/",
+    "defaultSignal": "model_release",
+    "lang": "en"
+  },
+  {
+    "name": "HuggingFace Blog",
+    "url": "https://huggingface.co/blog/feed.xml",
+    "defaultSignal": "open_source",
+    "lang": "en"
+  },
+  {
+    "name": "Simon Willison",
+    "url": "https://simonwillison.net/atom/everything/",
+    "defaultSignal": "tool",
+    "lang": "en"
+  },
+  {
+    "name": "Hacker News (AI)",
+    "url": "https://hnrss.org/newest?q=LLM+OR+OpenAI+OR+Claude+OR+DeepSeek+OR+Gemini&points=50",
+    "defaultSignal": "news",
+    "lang": "en"
+  },
+  {
+    "name": "GitHub Blog (AI)",
+    "url": "https://github.blog/ai-and-ml/feed/",
+    "defaultSignal": "tool",
+    "lang": "en"
+  },
+  {
+    "name": "arXiv cs.AI",
+    "url": "https://rss.arxiv.org/rss/cs.AI",
+    "defaultSignal": "paper",
+    "lang": "en"
+  },
+  {
+    "name": "机器之心",
+    "url": "https://www.jiqizhixin.com/rss",
+    "defaultSignal": "news",
+    "lang": "zh"
+  }
+]
